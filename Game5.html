@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Neon Memory Match</title>
+<style>
+:root{
+    --bg:#0b0f1a;
+    --card:#141a2e;
+    --neon:#00f7ff;
+    --accent:#ff4ecd;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: "Segoe UI", sans-serif;
+}
+
+body{
+    background: radial-gradient(circle at top, #111836, #05070f);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:#fff;
+}
+
+.container{
+    width:420px;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter: blur(14px);
+    border-radius:18px;
+    padding:20px;
+    box-shadow:0 0 40px rgba(0,247,255,0.15);
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:15px;
+    font-size:14px;
+    color:#aeefff;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap:12px;
+}
+
+.card{
+    aspect-ratio:1;
+    perspective:1000px;
+    cursor:pointer;
+}
+
+.inner{
+    width:100%;
+    height:100%;
+    position:relative;
+    transform-style:preserve-3d;
+    transition:transform 0.6s;
+}
+
+.card.flip .inner{
+    transform:rotateY(180deg);
+}
+
+.face{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:32px;
+    border-radius:14px;
+    backface-visibility:hidden;
+}
+
+.front{
+    background:linear-gradient(145deg,#0f1633,#0b1026);
+    border:1px solid rgba(0,247,255,0.3);
+    box-shadow:0 0 12px rgba(0,247,255,0.3);
+}
+
+.back{
+    background:linear-gradient(145deg,#1c244d,#141a38);
+    transform:rotateY(180deg);
+    box-shadow:0 0 18px rgba(255,78,205,0.4);
+}
+
+.win{
+    margin-top:15px;
+    text-align:center;
+    display:none;
+}
+
+button{
+    margin-top:10px;
+    padding:8px 18px;
+    border:none;
+    border-radius:20px;
+    background:linear-gradient(135deg,var(--neon),var(--accent));
+    color:#000;
+    font-weight:600;
+    cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div>Moves: <span id="moves">0</span></div>
+        <div>Time: <span id="time">0</span>s</div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="win" id="win">
+        <h3>✨ You Won ✨</h3>
+        <button onclick="location.reload()">Play Again</button>
+    </div>
+</div>
+
+<script>
+const icons = ["⚡","🌙","🔥","💎","🚀","🧠","🎧","🪐"];
+const cards = [...icons, ...icons].sort(()=>0.5 - Math.random());
+
+const grid = document.getElementById("grid");
+const movesEl = document.getElementById("moves");
+const timeEl = document.getElementById("time");
+const winBox = document.getElementById("win");
+
+let first=null, second=null, lock=false, moves=0, matched=0, time=0;
+
+cards.forEach(icon=>{
+    const card=document.createElement("div");
+    card.className="card";
+    card.innerHTML=`
+        <div class="inner">
+            <div class="face front"></div>
+            <div class="face back">${icon}</div>
+        </div>`;
+    grid.appendChild(card);
+
+    card.onclick=()=>{
+        if(lock || card===first || card.classList.contains("flip")) return;
+        card.classList.add("flip");
+
+        if(!first){
+            first=card;
+        }else{
+            second=card;
+            lock=true;
+            moves++;
+            movesEl.textContent=moves;
+
+            if(first.innerText===second.innerText){
+                matched+=2;
+                reset();
+                if(matched===cards.length){
+                    winBox.style.display="block";
+                    clearInterval(timer);
+                }
+            }else{
+                setTimeout(()=>{
+                    first.classList.remove("flip");
+                    second.classList.remove("flip");
+                    reset();
+                },700);
+            }
+        }
+    };
+});
+
+function reset(){
+    [first,second,lock]=[null,null,false];
+}
+
+const timer=setInterval(()=>{
+    time++;
+    timeEl.textContent=time;
+},1000);
+</script>
+
+</body>
+</html>
